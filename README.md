@@ -1,10 +1,12 @@
 # FPGA UART hardware lab
 
-Verilog RS-232 UART with an Avalon-MM slave interface, a simulation testbench, a Platform Designer (Qsys) Nios II system, and C helpers that program the UART registers.
+University course project: Verilog RS-232 UART with an Avalon-MM slave interface, a simulation testbench, two Platform Designer (Qsys) Nios II systems, and C helpers that program the UART registers.
+
+This repository now also contains the former [fpga-nios-avalon-uart](https://github.com/dwy1027/fpga-nios-avalon-uart) repository. The Nios II / Avalon software snapshot from that archive lives under `nios-software/`.
 
 ## English summary
 
-This repository holds academic FPGA coursework: UART RTL, an Avalon wrapper, functional models, a Verilog testbench, a Cyclone II Nios II Qsys system, and Nios II C register helpers. Quartus project files and generated vendor IP are not included. The C helpers need a Nios II BSP and `uart_routines.h`, which is not in this tree. Hardware synthesis and board tests have not been re-run for this archive.
+This repository holds university FPGA coursework for a custom UART. The hardware part is Verilog RTL, an Avalon wrapper, functional models, and a Verilog testbench under `ihs/UART_AVALON_PROBLEMES/`, plus a Cyclone II Nios II Qsys system at `ihs/niosii_system.qsys`. The software part is a second Cyclone II Nios II Qsys system and Nios II C register helpers under `nios-software/`. Quartus project files, generated vendor IP, a Nios II BSP, and an application `main` are not included. Hardware synthesis and board tests have not been re-run for this archive.
 
 ## Contents
 
@@ -13,17 +15,34 @@ This repository holds academic FPGA coursework: UART RTL, an Avalon wrapper, fun
 | `ihs/UART_AVALON_PROBLEMES/src/` | UART TX/RX, baud-rate generator, FIFOs, Avalon slave |
 | `ihs/UART_AVALON_PROBLEMES/fm/` | Clock, reset, UART peer, and Avalon master models |
 | `ihs/UART_AVALON_PROBLEMES/tb/` | Testbench top and test tasks |
-| `ihs/niosii_system.qsys` | Nios II system for Cyclone II `EP2C35F672C6`; custom UART mapped at `0x40000` |
-| `ihs/additional_routines/uart_routines.c` | Nios II helpers for baud rate, frame width, and RX/TX enable |
+| `ihs/niosii_system.qsys` | Nios II system for Cyclone II `EP2C35F672C6`; 16 KiB on-chip RAM; custom UART mapped at `0x40000`; Quartus project name `proj.qpf` |
+| `nios-software/niosii_system.qsys` | Nios II system for Cyclone II `EP2C5AT144A7`; 64 KiB on-chip RAM; custom UART mapped at `0x40000`; Quartus project name `nios_uart_avalon_sw.qpf` |
+| `nios-software/additional_routines/uart_routines.c` | Nios II helpers for baud rate, frame width, RX/TX enable, and waiting until the RX FIFO is not empty |
+| `nios-software/additional_routines/uart_routines.h` | Register offsets and function prototypes for those helpers |
 
-The same C helper source is also published in [fpga-nios-avalon-uart](https://github.com/dwy1027/fpga-nios-avalon-uart). That repository has a related Qsys system and `uart_routines.h`. The two GitHub repositories have not been merged.
+The two Qsys files describe related Nios II systems for different Cyclone II devices and on-chip RAM sizes. Both map the custom `uart_rs232_avalon` peripheral at `0x40000`.
+
+`uart_routines.c` and `uart_routines.h` were present as matching copies in the two original repositories. This tree keeps a single copy under `nios-software/additional_routines/`. The helper files were provided by the course.
+
+The helpers use Nios II HAL headers (`system.h`, `io.h`, `alt_types.h`) and the generated base address `UART_RS232_AVALON_BASE`. They assume the UART is already present in a generated BSP.
+
+Register offsets defined by the header:
+
+- `UAR_COM_CONFIG` (`0x00`)
+- `UAR_FIFO_RX` (`0x01`)
+- `UAR_FIFO_TX` (`0x02`)
+- `UAR_DATA_RX` (`0x03`)
+- `UAR_DATA_TX` (`0x04`)
+- `UAR_IRQ` (`0x05`)
+
+Supported baud-rate arguments in `setBaudRate`: 2400, 4800, 9600, and 19200. Any other value writes divisor `0`.
 
 ## Tools
 
 - RTL simulation: a Verilog simulator such as Icarus Verilog or ModelSim
 - Hardware build: Intel Quartus / Platform Designer and a Nios II toolchain
 
-Generated HDL, a Quartus project (`.qpf` / `.qsf`), and board pin assignments are not in this repository. Recreate them locally from the RTL and the Qsys system.
+Generated HDL, Quartus projects (`.qpf` / `.qsf`), and board pin assignments are not in this repository. Recreate them locally from the RTL and one of the Qsys systems.
 
 ## Simulation
 
@@ -40,15 +59,16 @@ The checked-in testbench runs `test1` only: the UART functional model transmits 
 ## Hardware and software
 
 1. Add the Verilog files under `ihs/UART_AVALON_PROBLEMES/src/` as a custom Avalon component named `uart_rs232_avalon`.
-2. Open `ihs/niosii_system.qsys` in Platform Designer and generate the system.
-3. Create or open a Quartus project for Cyclone II `EP2C35F672C6`, add the generated system and UART RTL, assign pins, and compile.
-4. Build a Nios II BSP against the generated system and compile `uart_routines.c` with that BSP.
+2. Open either `ihs/niosii_system.qsys` (`EP2C35F672C6`) or `nios-software/niosii_system.qsys` (`EP2C5AT144A7`) in Platform Designer and generate the system.
+3. Create or open a Quartus project for the matching Cyclone II device, add the generated system and UART RTL, assign pins, and compile.
+4. Build a Nios II BSP against the generated system and compile `nios-software/additional_routines/uart_routines.c` with that BSP and `uart_routines.h`.
 
-`uart_routines.c` includes `uart_routines.h`, `system.h`, `io.h`, and `alt_types.h`. The header and BSP files are not in this repository, so the C helpers do not compile as checked in.
+`uart_routines.c` includes `uart_routines.h`, `system.h`, `io.h`, and `alt_types.h`. The header is in this repository. The BSP files (`system.h` and the HAL headers) are generated by the Nios II tools and are not checked in, so the C helpers do not compile as a standalone host program.
 
 ## Status
 
-- Academic coursework archive. File headers do not establish who wrote each RTL or C file.
-- Icarus Verilog 12 compiles the RTL and testbench after removing a duplicate `slave_readdatavalid` declaration in `uar_rs232_slave_interface.v`. Running the enabled `test1` case reported 32 matching received bytes and `Test successful, 0 errors`.
-- Quartus synthesis and board bring-up have not been run for this archive.
-- Unfinished or missing pieces: Quartus project files, generated IP, `uart_routines.h`, Nios II BSP, and the disabled testbench cases `test2`–`test8`.
+- University course project. File headers do not establish who wrote each RTL or C file. The UART helper sources were provided by the course.
+- Icarus Verilog 12 compiles the RTL and testbench. Running the enabled `test1` case reported 32 matching received bytes and `Test successful, 0 errors`.
+- Quartus synthesis, Nios II software builds, and board bring-up have not been run for this archive.
+- Unfinished or missing pieces: Quartus project files, generated IP, Nios II BSP, application `main`, and the disabled testbench cases `test2`–`test8`.
+- No license file is included. This is course material and contains course-provided UART helper sources.
