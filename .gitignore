@@ -1,6 +1,58 @@
-__pycache__/
-.ipynb_checkpoints/
-*.dll
-*.mp4
-*.log
+# Simulation outputs
+*.vcd
+*.vvp
+*.fst
+*.lxt
+*.lxt2
+*.ghw
+*.out
+sim/
+work/
+
+# Quartus / Platform Designer generated files
+db/
+incremental_db/
+output_files/
+simulation/
+greybox_tmp/
+*.qws
+*.rpt
+*.summary
+*.smsg
+*.jdi
+*.pin
+*.sof
+*.pof
+*.jic
+*.qdf
+*.bak
+*.qarlog
+*.done
+*.sld
+*.qws
+*.qip
+*.sopcinfo
+*.html
+*_generation.rpt
+niosii_system/
+*.elf
+*.map
+*.objdump
+
+# Nios II / Eclipse
+.metadata/
+*.o
+*.d
+*.a
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Local environment
 .env
+*.log
