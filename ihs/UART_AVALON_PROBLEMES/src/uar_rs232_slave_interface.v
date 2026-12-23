@@ -45,7 +45,6 @@ input   [31:0]  slave_writedata     ; // Write bus.
 input           slave_chipselect    ; // Chip select. Read and write operations are allowd when it is asserted. 
                                       // Active high.
 output          slave_waitrequest   ;
-output          slave_readdatavalid ;
 input           slave_beginbursttransfer; // Indicates burst transfer. Active high.
 input   [7:0]   slave_burstcount    ; // Number of transfers in a burst;
 output          slave_irq           ;

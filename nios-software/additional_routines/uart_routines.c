@@ -1,8 +1,8 @@
 /*
  * uart_routines.c
  *
- *  Created on: 30/04/2024
- *      Author: 1400442
+ * Provided by the course.
+ * Created on: 30/04/2024
  */
 
 #include "uart_routines.h"
